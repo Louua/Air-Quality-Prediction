@@ -1,0 +1,65 @@
+pipeline {
+    agent any
+
+    triggers {
+        githubPush()
+    }
+
+    environment {
+        PYTHONPATH = "."
+        IMAGE_NAME = "air-quality-api"
+        IMAGE_TAG  = "${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Setup & Install Dependencies') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+                    pip install --upgrade pip
+                    pip install -r requirements-dev.txt
+                '''
+            }
+        }
+
+        stage('Run Automated Tests') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    pytest -v
+                '''
+            }
+        }
+
+        stage('Validate Model') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m ci.validate_model --train-if-missing
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh "docker build -f docker/Dockerfile -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded for build #${env.BUILD_NUMBER}."
+        }
+        failure {
+            echo "Pipeline failed for build #${env.BUILD_NUMBER}. Check test or Docker build logs."
+        }
+    }
+}
