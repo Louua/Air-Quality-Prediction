@@ -1,0 +1,30 @@
+{
+  "model_name": "LinearRegression",
+  "model_version": "champion",
+  "mlflow_run_id": "4b9841ebb6cb4ed2a6b321fe3258bbdb",
+  "target": "CO(GT)",
+  "unit": "mg/m^3",
+  "features": [
+    "PT08.S1(CO)",
+    "C6H6(GT)",
+    "PT08.S2(NMHC)",
+    "NOx(GT)",
+    "PT08.S3(NOx)",
+    "NO2(GT)",
+    "PT08.S4(NO2)",
+    "PT08.S5(O3)",
+    "T",
+    "RH",
+    "AH",
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend"
+  ],
+  "preprocessing_version": "v1.0.0",
+  "test_metrics": {
+    "mae": 0.34719009484774177,
+    "rmse": 0.5257128258160568,
+    "r2": 0.8471153111284794
+  }
+}
